@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gesture Glow - Interactive 3D Particle System</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <!-- OrbitControls -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
+  
+  <!-- MediaPipe Hands & Camera Utils -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <div class="bg-gradient"></div>
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Camera Banner Alert (Hidden by default) -->
+  <div id="camera-banner" class="banner">
+    <div class="banner-content">
+      <div class="banner-title" id="banner-title">Camera Permission Pending</div>
+      <div class="banner-desc" id="banner-desc">Please grant webcam access to use real-time gesture control. Otherwise, the app will run in idle demo mode.</div>
+    </div>
+    <button class="banner-dismiss" onclick="dismissBanner()">Dismiss</button>
+  </div>
+
+  <!-- Interactive Instructions Box -->
+  <div class="interaction-hints">
+    <div class="hint-row">
+      <span class="hint-key">Left Hand</span> controls particle expansion (Open / Clench Fist)
+    </div>
+    <div class="hint-row">
+      <span class="hint-key">Right Hand</span> controls system scaling (Open / Clench Fist)
+    </div>
+    <div class="hint-row">
+      <span class="hint-key">Mouse / Drag</span> rotates camera viewport
+    </div>
+  </div>
+
+  <!-- Glassmorphic UI Panel -->
+  <div class="control-panel">
+    <header>
+      <h1>Gesture Glow</h1>
+      <div class="subtitle">Interactive 3D Particles</div>
+    </header>
+
+    <!-- Shape Selection -->
+    <div class="section">
+      <div class="section-title">Select Template</div>
+      <div class="template-grid">
+        <button class="template-btn active" data-template="flower">
+          <!-- Flower Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          Lotus
+        </button>
+        <button class="template-btn" data-template="heart">
+          <!-- Heart Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Heart
+        </button>
+        <button class="template-btn" data-template="saturn">
+          <!-- Saturn Icon (Planetary) -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><path d="M2 12h20M5.8 8C7.5 5 10 3.5 12 3.5s4.5 1.5 6.2 4.5"/></svg>
+          Saturn
+        </button>
+        <button class="template-btn" data-template="buddha">
+          <!-- Buddha/Statue Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v2a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM8 12a4 4 0 0 0-4 4v5h16v-5a4 4 0 0 0-4-4H8z"/></svg>
+          Buddha
+        </button>
+        <button class="template-btn" data-template="fireworks">
+          <!-- Fireworks Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12L2 2M12 12l10-10M12 12L2 22M12 12l10 10M12 2v20M2 12h20"/></svg>
+          Fireworks
+        </button>
+        <button class="template-btn" data-template="dna">
+          <!-- DNA Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 10.5C4.5 5.5 9 3 12 3s7.5 2.5 7.5 7.5S15 16 12 16s-7.5-2.5-7.5-7.5zM12 3v13M5.5 8h13M5.5 13h13"/></svg>
+          DNA Helix
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Picker Custom -->
+    <div class="section">
+      <div class="section-title">Color Theme</div>
+      <div class="color-section">
+        <span class="color-label">Particle Gradient</span>
+        <div class="color-picker-wrapper">
+          <span class="color-value" id="color-hex">#A855F7</span>
+          <input type="color" id="particle-color" class="custom-color-input" value="#a855f7">
+        </div>
+      </div>
+    </div>
+
+    <!-- Gesture Tracking Status -->
+    <div class="section status-panel">
+      <div class="section-title">
+        <span>Hand Tracking</span>
+        <span id="detection-count">0 Hands active</span>
+      </div>
+      
+      <div class="tension-bar-container">
+        <div class="tension-header">
+          <span>Left (Expansion)</span>
+          <span id="left-tension-text">OFFLINE</span>
+        </div>
+        <div class="tension-bar-outer">
+          <div id="left-tension-bar" class="tension-bar-inner"></div>
+        </div>
+      </div>
+
+      <div class="tension-bar-container">
+        <div class="tension-header">
+          <span>Right (Scaling)</span>
+          <span id="right-tension-text">OFFLINE</span>
+        </div>
+        <div class="tension-bar-outer">
+          <div id="right-tension-bar" class="tension-bar-inner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Webcam Floating PiP Window -->
+  <div class="webcam-container">
+    <video id="webcam-video" width="320" height="240" autoplay playsinline muted></video>
+    <canvas id="webcam-preview" width="200" height="150"></canvas>
+    <div class="webcam-status-bar">
+      <span>Webcam Link</span>
+      <span style="display: flex; align-items: center;">
+        <span id="webcam-status-dot" class="status-indicator"></span>
+        <span id="webcam-status-text">INITIALIZING</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- External JavaScript Logic -->
+  <script src="app.js" defer></script>
+</body>
+</html>
