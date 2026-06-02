@@ -90,6 +90,7 @@ h1 {
   font-weight: 900;
   letter-spacing: 2px;
   background: linear-gradient(135deg, #f3f4f6 30%, #a855f7 100%);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   text-transform: uppercase;
