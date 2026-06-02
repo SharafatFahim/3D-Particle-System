@@ -8,8 +8,9 @@
   --accent-glow: rgba(168, 85, 247, 0.4);
   --success: #10b981;
   --warning: #f59e0b;
-  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: 'Orbitron', monospace;
+  --font-main:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Orbitron", monospace;
 }
 
 * {
@@ -19,7 +20,8 @@
   user-select: none;
 }
 
-body, html {
+body,
+html {
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -35,7 +37,12 @@ body, html {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, #1b1035 0%, #06060c 80%, #020205 100%);
+  background: radial-gradient(
+    circle at center,
+    #1b1035 0%,
+    #06060c 80%,
+    #020205 100%
+  );
   z-index: 0;
   pointer-events: none;
 }
@@ -273,14 +280,16 @@ h1 {
 }
 
 #webcam-video {
-  display: none; /* Processing is done off-screen */
+  display: none;
+  /* Processing is done off-screen */
 }
 
 #webcam-preview {
   width: 100%;
   height: calc(100% - 24px);
   object-fit: cover;
-  transform: scaleX(-1); /* Hand tracking mirrors, draw mirrors */
+  transform: scaleX(-1);
+  /* Hand tracking mirrors, draw mirrors */
 }
 
 .webcam-status-bar {
@@ -322,7 +331,8 @@ h1 {
   position: absolute;
   top: 24px;
   right: 24px;
-  left: calc(24px + 340px + 24px); /* Place to the right of control panel */
+  left: calc(24px + 340px + 24px);
+  /* Place to the right of control panel */
   z-index: 10;
   background: rgba(220, 38, 38, 0.15);
   border: 1px solid rgba(220, 38, 38, 0.4);
@@ -333,7 +343,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   max-width: 600px;
   animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
@@ -387,6 +397,7 @@ h1 {
     transform: translateY(-10px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -400,7 +411,7 @@ h1 {
   left: 24px;
   z-index: 10;
   background: rgba(10, 10, 18, 0.4);
-  border: 1px solid rgba(255,255,255,0.03);
+  border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 11px;
@@ -421,7 +432,7 @@ h1 {
 }
 
 .hint-key {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   padding: 1px 4px;
   border-radius: 3px;
   font-family: monospace;
@@ -438,19 +449,23 @@ h1 {
     width: calc(100% - 48px);
     max-width: none;
   }
+
   .webcam-container {
     bottom: 24px;
     right: 24px;
     width: 120px;
     height: 90px;
   }
+
   .banner {
     top: 24px;
     left: 24px;
     right: 24px;
     max-width: none;
   }
+
   .interaction-hints {
-    display: none; /* Hide on mobile/tablets to avoid clutter */
+    display: none;
+    /* Hide on mobile/tablets to avoid clutter */
   }
 }

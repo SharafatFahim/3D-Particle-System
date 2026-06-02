@@ -454,21 +454,6 @@ function initWebcam() {
   const statusDot = document.getElementById("webcam-status-dot");
   const statusText = document.getElementById("webcam-status-text");
 
-  const cameraSupported =
-    window.isSecureContext &&
-    navigator.mediaDevices &&
-    typeof navigator.mediaDevices.getUserMedia === "function";
-  if (!cameraSupported) {
-    statusDot.className = "status-indicator disconnected";
-    statusText.textContent = "BLOCKED";
-    showBanner(
-      "Camera Access Blocked",
-      "Open this app through https:// or http://localhost. Webcam access is blocked from file:// and other insecure pages.",
-      true,
-    );
-    return;
-  }
-
   hands = new Hands({
     locateFile: (file) =>
       `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
